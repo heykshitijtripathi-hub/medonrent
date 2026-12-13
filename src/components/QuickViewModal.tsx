@@ -127,7 +127,7 @@ export default function QuickViewModal({ item, onClose, onViewFull }: QuickViewM
           {item.instantDispatch && (
             <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-amber-500 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">
               <Zap className="w-3 h-3 fill-white" />
-              <span>90-Min</span>
+              <span>Same-Day</span>
             </div>
           )}
         </div>
@@ -235,7 +235,7 @@ export default function QuickViewModal({ item, onClose, onViewFull }: QuickViewM
             {item.owner.isAadhaarVerified && (
               <span className="flex items-center text-[#059669] font-bold text-[11px]">
                 <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                Aadhaar Verified
+                ID Verified
               </span>
             )}
           </div>
@@ -247,7 +247,7 @@ export default function QuickViewModal({ item, onClose, onViewFull }: QuickViewM
               className={`flex-1 py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-colors ${
                 addedToCart
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-[#E53E3E] hover:bg-[#C53030] text-white shadow-md'
+                  : 'bg-[#0B192C] hover:bg-[#007791] text-white shadow-sm'
               }`}
             >
               {addedToCart ? (

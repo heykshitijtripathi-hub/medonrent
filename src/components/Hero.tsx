@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ArrowRight, ShieldCheck, Truck, Lock } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Truck, Lock, PhoneCall } from 'lucide-react';
 
 interface HeroProps {
   onOpenEscrowSimulator: () => void;
@@ -16,63 +16,69 @@ export default function Hero({
   liveCount = 6,
 }: HeroProps) {
   return (
-    <section className="bg-gradient-to-br from-[#07111F] via-[#0B192C] to-[#0E243C] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-800 w-full">
+    <section className="bg-[#F4F8FA] text-[#0B192C] py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 w-full">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Clean Headline & Action */}
+        {/* Left: Editorial Headline & Direct Actions */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>{selectedCity} • Delivery or Self-Pickup</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>{selectedCity} • Same-Day Delivery &amp; Self-Pickup</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.12]">
-            Medical equipment on rent,{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-emerald-400">
-              delivered home.
-            </span>
+          <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black tracking-tight leading-[1.12] text-[#0B192C]">
+            Hospital-grade medical equipment,{' '}
+            <span className="text-[#007791]">rented by the day or month.</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-            Hospital beds, oxygen concentrators, and wheelchairs from verified local owners — sanitized, inspected, and backed by 100% refundable deposits.
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+            Clean, inspected oxygen concentrators, motorized ICU beds, CPAP machines, and wheelchairs from verified local owners in Delhi NCR — with transparent pricing and 100% refundable security deposits.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href="#catalog-section"
-              className="px-6 py-3.5 rounded-xl bg-[#007791] hover:bg-[#005F73] text-white font-bold text-sm shadow-lg inline-flex items-center gap-2 transition-colors"
+              className="px-6 py-3.5 rounded-xl bg-[#007791] hover:bg-[#005F73] text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition-colors"
             >
-              <span>Browse {liveCount} Units</span>
+              <span>Browse {liveCount} Available Units</span>
               <ArrowRight className="w-4 h-4" />
             </a>
 
             <button
               type="button"
               onClick={onOpenEscrowSimulator}
-              className="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-colors"
+              className="px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm border border-slate-300 transition-colors"
             >
               How Deposits Work
             </button>
+
+            <a
+              href="tel:+918175087004"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 hover:text-[#007791] transition-colors"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-[#007791]" />
+              <span>+91 81750 87004</span>
+            </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate-600">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Inspected &amp; Sanitized</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Disinfected Before Handover</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-cyan-400" />
+              <Lock className="w-4 h-4 text-[#007791]" />
               <span>100% Refundable Deposit</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-amber-400" />
-              <span>90-Min Express Dispatch</span>
+              <Truck className="w-4 h-4 text-amber-600" />
+              <span>Fixed ₹150 Delivery or Free Pickup</span>
             </span>
           </div>
         </div>
 
-        {/* Right: Clean Featured Equipment Showcase */}
+        {/* Right: Clean Photo Cards Showcase */}
         <div className="lg:col-span-5">
-          <div className="bg-slate-900/70 border border-slate-700/80 rounded-3xl p-4 sm:p-5 shadow-2xl">
+          <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-md">
             <div className="grid grid-cols-2 gap-3">
               {[
                 {
@@ -99,9 +105,9 @@ export default function Hero({
                 <a
                   key={card.title}
                   href="#catalog-section"
-                  className="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-2.5 transition-colors block"
+                  className="group bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-[#007791]/40 rounded-2xl p-2.5 transition-colors block"
                 >
-                  <div className="relative h-24 w-full rounded-xl overflow-hidden bg-slate-900 mb-2">
+                  <div className="relative h-24 w-full rounded-xl overflow-hidden bg-white border border-slate-100 mb-2">
                     <Image
                       src={card.img}
                       alt={card.title}
@@ -110,8 +116,8 @@ export default function Hero({
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  <div className="text-xs font-bold text-white truncate">{card.title}</div>
-                  <div className="text-[11px] text-emerald-400 font-semibold">{card.price}</div>
+                  <div className="text-xs font-bold text-slate-900 truncate">{card.title}</div>
+                  <div className="text-[11px] text-[#007791] font-semibold">{card.price}</div>
                 </a>
               ))}
             </div>

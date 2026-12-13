@@ -50,6 +50,8 @@ model User {
 
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
+
+  @@index([role, city])
 }
 
 model ServiceArea {
@@ -59,6 +61,8 @@ model ServiceArea {
   city      String   @default("Gurugram")
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
+
+  @@index([city, isActive])
 }
 
 model SavedAddress {
@@ -74,6 +78,8 @@ model SavedAddress {
   pincode     String
   isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now())
+
+  @@index([userId])
 }
 
 model Listing {
@@ -143,6 +149,8 @@ model Listing {
   updatedAt               DateTime          @updatedAt
 
   @@index([category, city, status])
+  @@index([ownerId])
+  @@index([status, isAvailable])
 }
 
 model Booking {
@@ -209,7 +217,10 @@ model Booking {
   updatedAt             DateTime            @updatedAt
 
   @@index([listingId, startDate, endDate])
+  @@index([renterId])
   @@index([orderStatus])
+  @@index([pincode])
+  @@index([createdAt])
 }
 
 model EscrowTransaction {
@@ -224,6 +235,8 @@ model EscrowTransaction {
   settledAt       DateTime?
   notes           String?
   createdAt       DateTime  @default(now())
+
+  @@index([bookingId])
 }
 
 model SanitizationLog {
@@ -280,4 +293,6 @@ model AuditLog {
   entityId   String
   details    String?
   createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }

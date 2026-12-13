@@ -7,6 +7,26 @@ const SESSION_SECRET =
 
 export const USER_COOKIE_NAME = 'mor_session';
 export const ADMIN_COOKIE_NAME = 'mor_admin_session';
+export const GUEST_BOOKINGS_COOKIE_NAME = 'mor_guest_bookings';
+
+export function getGuestBookingIds(): string[] {
+  try {
+    const cookieStore = cookies();
+    const token = cookieStore.get(GUEST_BOOKINGS_COOKIE_NAME)?.value;
+    const parsed = verifyToken<{ ids?: string[] }>(token);
+    return Array.isArray(parsed?.ids) ? parsed.ids : [];
+  } catch {
+    return [];
+  }
+}
+
+export function createGuestBookingsToken(existingIds: string[], newBookingId: string): string {
+  const merged = Array.from(new Set([newBookingId, ...existingIds])).slice(0, 20);
+  return signToken({
+    ids: merged,
+    exp: Date.now() + 30 * 24 * 60 * 60 * 1000,
+  });
+}
 
 export interface SessionPayload {
   userId: string;

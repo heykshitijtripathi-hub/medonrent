@@ -9,9 +9,7 @@ import { ensureDatabaseSeeded } from '@/lib/seed';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_ADMIN_PINS = new Set(
-  [process.env.ADMIN_PIN, '87004', '1234', '8175'].filter(Boolean) as string[]
-);
+const EXPECTED_ADMIN_PIN = (process.env.ADMIN_PIN || '87004').trim();
 
 export async function GET() {
   return NextResponse.json({
@@ -26,7 +24,7 @@ export async function POST(request: Request) {
     const { passcode } = await request.json();
     const clean = String(passcode || '').trim();
 
-    if (!VALID_ADMIN_PINS.has(clean)) {
+    if (!clean || clean !== EXPECTED_ADMIN_PIN) {
       return NextResponse.json(
         { success: false, error: 'Invalid Super-Admin PIN' },
         { status: 401 }

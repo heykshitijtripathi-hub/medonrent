@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 interface ExploreCategoriesProps {
@@ -10,36 +10,42 @@ interface ExploreCategoriesProps {
 
 const TOP_CATEGORIES = [
   {
+    key: 'oxygen',
     id: 'RESPIRATORY',
     title: 'Oxygen Concentrators',
-    subtitle: '5L & 10L Units',
+    subtitle: '5L & 10L Continuous',
     image: '/equipment/oxygen-concentrator.jpg',
   },
   {
+    key: 'icu-bed',
     id: 'HOME_ICU',
     title: 'Motorized ICU Beds',
     subtitle: '3-Function Cardiac',
     image: '/equipment/icu-bed.jpg',
   },
   {
+    key: 'cpap',
     id: 'RESPIRATORY',
     title: 'CPAP & BiPAP',
-    subtitle: 'Auto-Titrating',
+    subtitle: 'Sleep & Respiratory',
     image: '/equipment/cpap-machine.jpg',
   },
   {
+    key: 'wheelchair',
     id: 'MOBILITY',
     title: 'Electric Wheelchairs',
     subtitle: 'Foldable Powered',
     image: '/equipment/electric-wheelchair.jpg',
   },
   {
+    key: 'mattress',
     id: 'HOME_ICU',
     title: 'Air Mattresses',
     subtitle: 'Anti-Bedsore Ripple',
     image: '/equipment/air-mattress.jpg',
   },
   {
+    key: 'walker',
     id: 'MOBILITY',
     title: 'Rollators & Walkers',
     subtitle: 'Post-Surgery Aid',
@@ -51,7 +57,16 @@ export default function ExploreCategories({
   selectedCategory,
   onSelectCategory,
 }: ExploreCategoriesProps) {
-  const handleCategoryClick = (catId: string) => {
+  const [selectedTile, setSelectedTile] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedCategory === 'ALL') {
+      setSelectedTile(null);
+    }
+  }, [selectedCategory]);
+
+  const handleCategoryClick = (catId: string, tileKey: string | null) => {
+    setSelectedTile(tileKey);
     onSelectCategory(catId);
     const catalogEl = document.getElementById('catalog-section');
     if (catalogEl) {
@@ -67,7 +82,7 @@ export default function ExploreCategories({
         </h2>
         <button
           type="button"
-          onClick={() => handleCategoryClick('ALL')}
+          onClick={() => handleCategoryClick('ALL', null)}
           className="text-xs font-bold text-[#007791] hover:underline"
         >
           View all →
@@ -75,15 +90,15 @@ export default function ExploreCategories({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        {TOP_CATEGORIES.map((cat, idx) => {
-          const isSelected = selectedCategory === cat.id;
+        {TOP_CATEGORIES.map((cat) => {
+          const isSelected = selectedTile === cat.key;
           return (
             <button
               type="button"
-              key={`${cat.title}-${idx}`}
-              onClick={() => handleCategoryClick(cat.id)}
+              key={cat.key}
+              onClick={() => handleCategoryClick(cat.id, cat.key)}
               className={`group bg-white rounded-2xl p-3 sm:p-4 border transition-colors text-center flex flex-col items-center shadow-xs hover:border-[#007791]/50 ${
-                isSelected ? 'border-[#007791] bg-cyan-50/20' : 'border-slate-200'
+                isSelected ? 'border-[#007791] ring-1 ring-[#007791]/30 bg-cyan-50/20' : 'border-slate-200'
               }`}
             >
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 mb-2 rounded-xl overflow-hidden bg-slate-50">

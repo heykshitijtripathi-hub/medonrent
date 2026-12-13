@@ -20,8 +20,8 @@ export default function WhatsAppFloatingButton({
                 +
               </div>
               <div>
-                <h4 className="font-bold text-xs">MedOnRent Clinical Concierge</h4>
-                <p className="text-[10px] text-emerald-200">Online • Replies in &lt; 2 mins</p>
+                <h4 className="font-bold text-xs">MedOnRent Support</h4>
+                <p className="text-[10px] text-emerald-200">Online • 7 AM – 10 PM daily</p>
               </div>
             </div>
             <button
@@ -40,7 +40,7 @@ export default function WhatsAppFloatingButton({
                 Need medical equipment delivered today?
               </p>
               <p className="text-[11px] text-slate-600">
-                Upload your prescription or message our clinical team on WhatsApp:
+                Upload a prescription or message our support team on WhatsApp:
               </p>
             </div>
 
@@ -80,7 +80,7 @@ export default function WhatsAppFloatingButton({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open WhatsApp Clinical Help"
+        aria-label="Open WhatsApp Support"
         className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-xl transition-transform hover:scale-105 active:scale-95"
       >
         <MessageCircle className="w-4 h-4 fill-white" />

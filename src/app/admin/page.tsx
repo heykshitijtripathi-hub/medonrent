@@ -368,7 +368,7 @@ export default function AdminDashboardPage() {
               <KeyRound className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="password"
-                placeholder="Enter PIN (1234 or 87004)"
+                placeholder="Enter Operations PIN"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 autoFocus
@@ -379,7 +379,7 @@ export default function AdminDashboardPage() {
             {authError && (
               <div className="text-[11px] text-rose-600 font-semibold flex items-center justify-center gap-1">
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Incorrect PIN. Use 1234 or 87004.</span>
+                <span>Incorrect PIN. Please verify your operations passcode.</span>
               </div>
             )}
 

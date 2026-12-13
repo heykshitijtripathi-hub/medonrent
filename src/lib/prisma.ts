@@ -7,8 +7,21 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function resolveDatabaseUrl(): string | undefined {
+  const pooledPostgresUrl =
+    process.env.DATABASE_URL_POOLED ||
+    process.env.POSTGRES_PRISMA_URL ||
+    (process.env.DATABASE_URL &&
+    (process.env.DATABASE_URL.startsWith('postgres://') ||
+      process.env.DATABASE_URL.startsWith('postgresql://'))
+      ? process.env.DATABASE_URL
+      : undefined);
+
+  if (pooledPostgresUrl) {
+    return pooledPostgresUrl;
+  }
+
   const envUrl = process.env.DATABASE_URL;
-  // On Vercel serverless, the app bundle is read-only; copy bundled SQLite DB to /tmp if no external DB URL is provided.
+  // Serverless fallback only when running without an external PostgreSQL database
   if (process.env.VERCEL && (!envUrl || envUrl.startsWith('file:'))) {
     const tmpDb = '/tmp/medonrent.db';
     if (!fs.existsSync(tmpDb)) {
@@ -19,6 +32,7 @@ function resolveDatabaseUrl(): string | undefined {
     }
     return `file:${tmpDb}`;
   }
+
   return envUrl;
 }
 

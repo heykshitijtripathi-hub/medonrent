@@ -159,8 +159,12 @@ export default function CheckoutModal({
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!patientName.trim() || !patientPhone.trim() || !deliveryAddress.trim()) {
-      setErrorMsg('Please fill all delivery details.');
+    if (
+      !patientName.trim() ||
+      !patientPhone.trim() ||
+      (fulfilmentMode === 'DELIVERY' && !deliveryAddress.trim())
+    ) {
+      setErrorMsg('Please fill all required contact and delivery details.');
       return;
     }
     if (isDateClash) {

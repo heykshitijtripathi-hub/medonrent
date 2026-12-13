@@ -145,30 +145,9 @@ export default function GoogleAuthModal() {
             </button>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() =>
-                selectedRole === 'RENTER'
-                  ? void handleSignIn('kamla.verma@gmail.com', 'Kamla Verma')
-                  : void handleSignIn('own_101@medonrent-partners.in', 'Rajesh Verma')
-              }
-              disabled={isSigningIn}
-              className="w-full py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-between transition-colors"
-            >
-              <span>
-                Quick sign-in:{' '}
-                <strong className="text-slate-900">
-                  {selectedRole === 'RENTER' ? 'kamla.verma@gmail.com' : 'own_101@medonrent-partners.in'}
-                </strong>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-          </div>
-
           <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>Secure sign-in • Your account details stay private</span>
+            <span>Secure sign-in • Your details stay private</span>
           </div>
         </div>
       </div>

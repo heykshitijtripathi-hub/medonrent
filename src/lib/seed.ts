@@ -1,32 +1,59 @@
 import prisma from './prisma';
+import { calculateBookingFinancials } from './pricing';
 import { INITIAL_EQUIPMENT, EquipmentItem, EquipmentStatus, BookedDateRange } from '@/data/initialEquipment';
 import type { Listing, User, Booking, EscrowTransaction } from '@prisma/client';
 
 let seedPromise: Promise<void> | null = null;
+let hasSeeded = false;
 
 const INITIAL_SERVICE_AREAS = [
+  // Gurugram Pilot Cluster
   { pincode: '122001', areaName: 'DLF Phase 1 / Sector 14', city: 'Gurugram' },
   { pincode: '122002', areaName: 'DLF Phase 2 / Cyber City', city: 'Gurugram' },
   { pincode: '122003', areaName: 'Sector 44 / Sushant Lok', city: 'Gurugram' },
+  { pincode: '122004', areaName: 'DLF Phase 4 / Supermart', city: 'Gurugram' },
+  { pincode: '122005', areaName: 'Sector 21 / Palam Vihar Road', city: 'Gurugram' },
+  { pincode: '122008', areaName: 'DLF Phase 3 / Udyog Vihar', city: 'Gurugram' },
   { pincode: '122009', areaName: 'Sushant Lok 1 / Galleria', city: 'Gurugram' },
+  { pincode: '122011', areaName: 'Sector 54 / Golf Course Road', city: 'Gurugram' },
+  { pincode: '122017', areaName: 'Palam Vihar / Sector 23', city: 'Gurugram' },
   { pincode: '122018', areaName: 'Sector 49 / Sohna Road', city: 'Gurugram' },
+  // Delhi
+  { pincode: '110001', areaName: 'Connaught Place / Central Delhi', city: 'Delhi' },
   { pincode: '110016', areaName: 'Green Park / Hauz Khas', city: 'Delhi' },
+  { pincode: '110017', areaName: 'Malviya Nagar / Saket', city: 'Delhi' },
+  { pincode: '110019', areaName: 'Kalkaji / Nehru Place', city: 'Delhi' },
+  { pincode: '110024', areaName: 'Lajpat Nagar / Defence Colony', city: 'Delhi' },
   { pincode: '110048', areaName: 'Greater Kailash 1 & 2', city: 'Delhi' },
   { pincode: '110057', areaName: 'Vasant Vihar', city: 'Delhi' },
+  { pincode: '110070', areaName: 'Vasant Kunj', city: 'Delhi' },
+  { pincode: '110075', areaName: 'Dwarka Sector 10–12', city: 'Delhi' },
+  { pincode: '110092', areaName: 'Preet Vihar / East Delhi', city: 'Delhi' },
+  // Noida & Greater Noida
   { pincode: '201301', areaName: 'Sector 18 / Sector 50', city: 'Noida' },
+  { pincode: '201304', areaName: 'Sector 44 / Sector 93', city: 'Noida' },
+  { pincode: '201307', areaName: 'Sector 74–78', city: 'Noida' },
+  { pincode: '201310', areaName: 'Alpha / Beta / Pari Chowk', city: 'Greater Noida' },
+  // Ghaziabad & Faridabad
+  { pincode: '201010', areaName: 'Vaishali / Kaushambi', city: 'Ghaziabad' },
   { pincode: '201014', areaName: 'Indirapuram', city: 'Ghaziabad' },
+  { pincode: '121001', areaName: 'NIT / Sector 15 Faridabad', city: 'Faridabad' },
+  { pincode: '121007', areaName: 'Sector 21C / Surajkund Road', city: 'Faridabad' },
 ];
 
 export async function ensureDatabaseSeeded(): Promise<void> {
+  if (hasSeeded) return;
   if (seedPromise) {
     return seedPromise;
   }
 
   seedPromise = (async () => {
-    // Always ensure ServiceArea has Gurugram-first NCR PIN codes
-    const serviceAreaCount = await prisma.serviceArea.count();
-    if (serviceAreaCount === 0) {
-      for (const area of INITIAL_SERVICE_AREAS) {
+    // Always ensure ServiceArea has comprehensive NCR PIN codes
+    const existingAreas = await prisma.serviceArea.findMany({ select: { pincode: true } });
+    const existingPinSet = new Set(existingAreas.map((a) => a.pincode));
+    const missingAreas = INITIAL_SERVICE_AREAS.filter((a) => !existingPinSet.has(a.pincode));
+    if (missingAreas.length > 0) {
+      for (const area of missingAreas) {
         await prisma.serviceArea.upsert({
           where: { pincode: area.pincode },
           update: {},
@@ -37,6 +64,7 @@ export async function ensureDatabaseSeeded(): Promise<void> {
 
     const listingCount = await prisma.listing.count();
     if (listingCount > 0) {
+      hasSeeded = true;
       return;
     }
 
@@ -204,6 +232,14 @@ export async function ensureDatabaseSeeded(): Promise<void> {
       });
     }
 
+    const booking1Fin = calculateBookingFinancials({
+      buyerDailyRate: 575,
+      commissionPercent: 15,
+      durationDays: 5,
+      securityDeposit: 2000,
+      deliveryFee: 150,
+    });
+
     const booking1 = await prisma.booking.create({
       data: {
         bookingNumber: 'MOR-2026-8921',
@@ -218,17 +254,17 @@ export async function ensureDatabaseSeeded(): Promise<void> {
         startDate: new Date('2026-10-24T00:00:00Z'),
         endDate: new Date('2026-10-29T00:00:00Z'),
         durationDays: 5,
-        ownerDailyRate: 500,
-        commissionDaily: 75,
-        commissionPercent: 15,
-        buyerDailyRate: 575,
-        baseRent: 2875,
-        securityDeposit: 2000,
-        consumablesAddon: 0,
-        porterDeliveryFee: 150,
-        platformCommission: 431,
-        lenderPayoutRent: 2444,
-        totalAmountCharged: 5025,
+        ownerDailyRate: booking1Fin.ownerDailyRate,
+        commissionDaily: booking1Fin.commissionDaily,
+        commissionPercent: booking1Fin.commissionPercent,
+        buyerDailyRate: booking1Fin.buyerDailyRate,
+        baseRent: booking1Fin.baseRent,
+        securityDeposit: booking1Fin.securityDeposit,
+        consumablesAddon: booking1Fin.consumablesAddon,
+        porterDeliveryFee: booking1Fin.porterDeliveryFee,
+        platformCommission: booking1Fin.platformCommission,
+        lenderPayoutRent: booking1Fin.lenderPayoutRent,
+        totalAmountCharged: booking1Fin.totalAmountCharged,
         damageDeduction: 0,
         depositRefunded: 0,
         ownerAcceptanceStatus: 'ACCEPTED',
@@ -275,6 +311,14 @@ export async function ensureDatabaseSeeded(): Promise<void> {
       },
     });
 
+    const booking2Fin = calculateBookingFinancials({
+      buyerDailyRate: 518,
+      commissionPercent: 15,
+      durationDays: 15,
+      securityDeposit: 8000,
+      deliveryFee: 150,
+    });
+
     const booking2 = await prisma.booking.create({
       data: {
         bookingNumber: 'MOR-2026-7104',
@@ -289,17 +333,17 @@ export async function ensureDatabaseSeeded(): Promise<void> {
         startDate: new Date('2026-10-10T00:00:00Z'),
         endDate: new Date('2026-10-25T00:00:00Z'),
         durationDays: 15,
-        ownerDailyRate: 450,
-        commissionDaily: 68,
-        commissionPercent: 15,
-        buyerDailyRate: 518,
-        baseRent: 7770,
-        securityDeposit: 8000,
-        consumablesAddon: 0,
-        porterDeliveryFee: 150,
-        platformCommission: 1166,
-        lenderPayoutRent: 6604,
-        totalAmountCharged: 15920,
+        ownerDailyRate: booking2Fin.ownerDailyRate,
+        commissionDaily: booking2Fin.commissionDaily,
+        commissionPercent: booking2Fin.commissionPercent,
+        buyerDailyRate: booking2Fin.buyerDailyRate,
+        baseRent: booking2Fin.baseRent,
+        securityDeposit: booking2Fin.securityDeposit,
+        consumablesAddon: booking2Fin.consumablesAddon,
+        porterDeliveryFee: booking2Fin.porterDeliveryFee,
+        platformCommission: booking2Fin.platformCommission,
+        lenderPayoutRent: booking2Fin.lenderPayoutRent,
+        totalAmountCharged: booking2Fin.totalAmountCharged,
         damageDeduction: 0,
         depositRefunded: 0,
         ownerAcceptanceStatus: 'ACCEPTED',
@@ -353,9 +397,12 @@ export async function ensureDatabaseSeeded(): Promise<void> {
         details: 'Initialized Gurugram-first NCR marketplace seed data',
       },
     });
-  })().finally(() => {
-    seedPromise = null;
-  });
+    hasSeeded = true;
+  })()
+    .catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
 
   return seedPromise;
 }

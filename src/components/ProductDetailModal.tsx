@@ -134,9 +134,9 @@ export default function ProductDetailModal({
                 <div className="flex items-center justify-between text-[11px] text-emerald-300 font-medium bg-emerald-950/85 p-2 rounded-xl border border-emerald-500/30">
                   <span className="flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span>Verified Parameter Check • 0 Fault Codes</span>
+                    <span>Checked &amp; Tested Prior to Dispatch</span>
                   </span>
-                  <span className="text-slate-300">Ready</span>
+                  <span className="text-slate-300">Verified</span>
                 </div>
               </div>
             </div>
@@ -258,9 +258,7 @@ export default function ProductDetailModal({
               <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-2.5 text-xs mb-5">
                 <div className="text-[10px] font-bold uppercase text-slate-400 pb-1 border-b border-slate-100 flex justify-between">
                   <span>Transparent Breakdown</span>
-                  <span>
-                    Owner ₹{ownerDaily} + {commissionPct}% Platform Fee
-                  </span>
+                  <span>Includes {commissionPct}% Service Fee</span>
                 </div>
 
                 <div className="flex items-center justify-between text-slate-600">
@@ -306,11 +304,11 @@ export default function ProductDetailModal({
               <div className="p-3 rounded-xl bg-slate-100 text-[11px] text-slate-600 space-y-1.5 mb-5 border border-slate-200/80">
                 <div className="font-bold text-slate-800 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Escrow Safeguards</span>
+                  <span>Deposit &amp; Rental Protection</span>
                 </div>
                 <ul className="text-[10px] text-slate-600 space-y-1 list-disc list-inside">
-                  <li>Deposit refunded immediately following return inspection.</li>
-                  <li>Owner payout released once return clearance is confirmed.</li>
+                  <li>Deposit refunded immediately after return inspection.</li>
+                  <li>Free self-pickup option available at checkout.</li>
                   <li>Calendar lock prevents double booking.</li>
                 </ul>
               </div>
@@ -319,7 +317,7 @@ export default function ProductDetailModal({
             <button
               type="button"
               onClick={() => onProceedToCheckout(item, tenureDays)}
-              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#007791] to-[#10B981] hover:brightness-110 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              className="w-full py-3.5 px-4 rounded-xl bg-[#007791] hover:bg-[#005F73] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
             >
               <span>Book for {tenureDays} Days (₹{totalDueNow.toLocaleString('en-IN')})</span>
               <ArrowRight className="w-4 h-4" />
