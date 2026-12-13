@@ -3,67 +3,70 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface AuthUser {
+  id?: string;
   name: string;
   email: string;
+  role: 'RENTER' | 'LENDER' | 'ADMIN';
   avatar: string;
   isGoogleVerified: boolean;
+  isKycVerified?: boolean;
 }
 
 interface AuthContextType {
   user: AuthUser | null;
-  loginWithGoogle: (email?: string, name?: string) => void;
-  logout: () => void;
+  loginWithGoogle: (
+    email: string,
+    name?: string,
+    role?: 'RENTER' | 'LENDER'
+  ) => Promise<AuthUser | null>;
+  logout: () => Promise<void>;
   isAuthModalOpen: boolean;
-  openAuthModal: () => void;
+  defaultAuthRole: 'RENTER' | 'LENDER';
+  openAuthModal: (preferredRole?: 'RENTER' | 'LENDER') => void;
   closeAuthModal: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'mor_google_user';
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [defaultAuthRole, setDefaultAuthRole] = useState<'RENTER' | 'LENDER'>('RENTER');
 
-  // Hydrate user session from localStorage on mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setUser(JSON.parse(saved));
-      }
-    } catch {
-      // ignore
-    }
+    fetch('/api/auth/session')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.user) {
+          setUser(data.user);
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  const loginWithGoogle = (email?: string, name?: string) => {
-    const finalEmail = email || 'patient.care@gmail.com';
-    const finalName = name || (finalEmail.split('@')[0].replace('.', ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
-    
-    const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(finalName)}&background=007791&color=fff&bold=true`;
-
-    const newUser: AuthUser = {
-      name: finalName,
-      email: finalEmail,
-      avatar,
-      isGoogleVerified: true,
-    };
-
-    setUser(newUser);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    } catch {
-      // ignore
+  const loginWithGoogle = async (
+    email: string,
+    name?: string,
+    role: 'RENTER' | 'LENDER' = 'RENTER'
+  ): Promise<AuthUser | null> => {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name, role }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to sign in with Gmail');
     }
+    setUser(data.user);
     setIsAuthModalOpen(false);
+    return data.user;
   };
 
-  const logout = () => {
+  const logout = async () => {
     setUser(null);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      await fetch('/api/auth/session', { method: 'DELETE' });
     } catch {
       // ignore
     }
@@ -76,7 +79,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginWithGoogle,
         logout,
         isAuthModalOpen,
-        openAuthModal: () => setIsAuthModalOpen(true),
+        defaultAuthRole,
+        openAuthModal: (preferredRole = 'RENTER') => {
+          setDefaultAuthRole(preferredRole);
+          setIsAuthModalOpen(true);
+        },
         closeAuthModal: () => setIsAuthModalOpen(false),
       }}
     >

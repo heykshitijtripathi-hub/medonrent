@@ -5,24 +5,24 @@ import { ChevronDown } from 'lucide-react';
 
 const FAQS = [
   {
-    q: 'How do you guarantee equipment is sanitized and safe from previous patient infections?',
-    a: 'Every listing on MedOnRent undergoes a 3-tier hospital protocol: 1) Hard non-porous chassis are disinfected with 70% Isopropyl Alcohol + Benzalkonium Chloride. 2) Direct-contact consumables (oxygen nasal cannula, CPAP face masks, humidification chambers, and bedsheets) are strictly forbidden from reuse and provided brand-new in sealed OEM medical blisters for ₹199. 3) Lenders upload verifiable batch sterilization logs before releasing items.',
+    q: 'How is equipment cleaned before delivery?',
+    a: 'Every unit undergoes documented surface disinfection and a functional pre-dispatch check before handover. Single-use accessories such as masks and tubing are never reused.',
   },
   {
-    q: 'What happens if our oxygen concentrator or BiPAP machine develops a fault at 2:00 AM?',
-    a: 'Critical respiratory equipment is backed by our 24/7 Emergency Swap Guarantee. If a machine displays any error buzzer or pressure drop during night hours, our nearest rapid-response fleet swaps the machine at your doorstep within 90 minutes anywhere in Delhi NCR, Mumbai, or Bengaluru. Our patient emergency line is monitored 24x7.',
+    q: 'How do refundable security deposits work?',
+    a: 'Your security deposit is tracked separately from rental charges and refunded to your original payment method once the equipment passes return inspection.',
   },
   {
-    q: 'How is my security deposit protected against unfair damage deductions by the owner?',
-    a: 'Unlike unorganized surgical dealers who hold your cash, deposits on MedOnRent are held in an RBI-licensed digital Escrow Nodal Account (Cashfree/Razorpay Route). The owner never has direct access to your deposit. Furthermore, both parties record a mandatory 5-second video showing cosmetic condition and working LED display before handover and upon return. 100% of your deposit is refunded automatically once the return video is confirmed.',
+    q: 'Can I choose self-pickup instead of delivery?',
+    a: 'Yes. During checkout you can choose doorstep delivery (₹150) or free self-pickup directly from the owner’s verified locality.',
   },
   {
-    q: 'Can we extend the rental if the doctor recommends 4 more weeks of home recovery?',
-    a: 'Yes! Approximately 40% of patient families extend their rentals. You can extend by 15, 30, or 60 days with a single tap in your dashboard at discounted pro-rata rates. The equipment remains at your bedside with zero interruption or re-deposits required.',
+    q: 'Can I extend my rental duration later?',
+    a: 'Yes. Open My Rentals in your account and request an extension anytime, subject to unit availability.',
   },
   {
-    q: 'How does doorstep delivery work for heavy items like motorized hospital beds?',
-    a: 'We partner directly with Porter for 2-tier logistics: Standard portable items (oxygen units, CPAP, manual wheelchairs) are transported via dedicated 2-wheelers or minis within 90 minutes. Heavy motorized ICU beds are fulfilled via customized mini-tempos with two-person handling assistance to deliver and position the bed directly in the patient room.',
+    q: 'Does MedOnRent recommend medical settings or devices?',
+    a: 'No. MedOnRent is a rental marketplace. Please select equipment and operating settings strictly based on advice from your treating doctor.',
   },
 ];
 
@@ -30,43 +30,33 @@ export default function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section className="py-12 mb-16 bg-white rounded-3xl border border-slate-200 shadow-clinical p-6 sm:p-10">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#007791] bg-cyan-100/60 px-3 py-1 rounded-full">
-            Patient Family Inquiries
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2.5 tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
-            Clear, transparent answers to help your family make informed decisions during recovery.
-          </p>
-        </div>
+    <section id="faq" className="scroll-mt-20 py-10 mb-12 bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8">
+      <div className="max-w-3xl mx-auto">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mb-6">
+          Frequently Asked Questions
+        </h2>
 
         <div className="divide-y divide-slate-100">
           {FAQS.map((faq, idx) => {
             const isOpen = openIdx === idx;
             return (
-              <div key={idx} className="py-4">
+              <div key={idx} className="py-3.5">
                 <button
+                  type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full text-left flex items-center justify-between gap-4 py-2 font-bold text-slate-900 text-sm sm:text-base hover:text-[#007791] transition-colors"
+                  className="w-full text-left flex items-center justify-between gap-4 py-1 font-bold text-slate-900 text-sm hover:text-[#007791] transition-colors"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="text-xs text-[#007791] font-mono">0{idx + 1}.</span>
-                    <span>{faq.q}</span>
-                  </span>
+                  <span>{faq.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
                       isOpen ? 'rotate-180 text-[#007791]' : ''
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed pl-6 pr-4 animate-in fade-in slide-in-from-top-1 duration-200">
-                    <p>{faq.a}</p>
-                  </div>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed pr-6">
+                    {faq.a}
+                  </p>
                 )}
               </div>
             );

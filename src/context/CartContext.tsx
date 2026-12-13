@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { EquipmentItem } from '@/data/initialEquipment';
 
 export interface CartItem {
@@ -19,30 +19,53 @@ interface CartContextType {
   cartTotal: number;
 }
 
+const CART_STORAGE_KEY = 'mor_cart_v1';
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setCartItems(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // ignore storage errors
+    }
+  }, [cartItems, hydrated]);
 
   const addToCart = useCallback((item: EquipmentItem, tenureMonths: number) => {
-    setCartItems(prev => {
-      const existing = prev.find(c => c.item.id === item.id);
+    setCartItems((prev) => {
+      const existing = prev.find((c) => c.item.id === item.id);
       if (existing) {
-        return prev.map(c =>
-          c.item.id === item.id ? { ...c, tenureMonths } : c
-        );
+        return prev.map((c) => (c.item.id === item.id ? { ...c, tenureMonths } : c));
       }
       return [...prev, { item, tenureMonths, quantity: 1 }];
     });
   }, []);
 
   const removeFromCart = useCallback((itemId: string) => {
-    setCartItems(prev => prev.filter(c => c.item.id !== itemId));
+    setCartItems((prev) => prev.filter((c) => c.item.id !== itemId));
   }, []);
 
   const updateTenure = useCallback((itemId: string, tenure: number) => {
-    setCartItems(prev =>
-      prev.map(c => c.item.id === itemId ? { ...c, tenureMonths: tenure } : c)
+    setCartItems((prev) =>
+      prev.map((c) => (c.item.id === itemId ? { ...c, tenureMonths: tenure } : c))
     );
   }, []);
 
@@ -57,7 +80,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateTenure, clearCart, cartCount, cartTotal }}>
+    <CartContext.Provider
+      value={{
+        cartItems,
+        addToCart,
+        removeFromCart,
+        updateTenure,
+        clearCart,
+        cartCount,
+        cartTotal,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

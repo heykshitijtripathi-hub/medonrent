@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://medonrent.in"),
+  metadataBase: new URL("https://medonrent.com"),
   title: {
     default: "MedOnRent — Medical Equipment on Rent in Delhi NCR | Oxygen, ICU Beds & Wheelchairs",
     template: "%s | MedOnRent",
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "https://medonrent.in",
+    canonical: "https://medonrent.com",
   },
   openGraph: {
     title: "MedOnRent — Medical Equipment on Rent | Same-Day Delivery in Delhi NCR",
     description:
       "Affordable medical equipment rentals: 5L Oxygen Concentrators, ICU Beds, BiPAP, and Wheelchairs. Fast delivery, sanitization certified, 100% refundable deposit.",
-    url: "https://medonrent.in",
+    url: "https://medonrent.com",
     siteName: "MedOnRent",
     locale: "en_IN",
     type: "website",
@@ -87,23 +87,23 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "MedicalBusiness",
-      "@id": "https://medonrent.in/#organization",
+      "@id": "https://medonrent.com/#organization",
       name: "MedOnRent",
-      url: "https://medonrent.in",
-      logo: "https://medonrent.in/assets/medonrent-app-icon.jpg",
+      url: "https://medonrent.com",
+      logo: "https://medonrent.com/assets/medonrent-app-icon.jpg",
       description:
-        "Medical equipment rental marketplace providing oxygen concentrators, motorized ICU beds, BiPAP/CPAP devices, and wheelchairs on flexible monthly rental.",
+        "Medical equipment rental marketplace providing oxygen concentrators, motorized ICU beds, BiPAP/CPAP devices, and wheelchairs on flexible daily and monthly rental.",
       telephone: "+91-8175087004",
       priceRange: "₹550 - ₹6,000 / month",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Delhi NCR",
-        addressRegion: "Delhi",
+        addressLocality: "Gurugram",
+        addressRegion: "Delhi NCR",
         addressCountry: "IN",
       },
       areaServed: [
+        "Gurugram",
         "Delhi",
-        "Gurgaon",
         "Noida",
         "Ghaziabad",
         "Faridabad",
@@ -120,21 +120,21 @@ const jsonLd = {
           "Saturday",
           "Sunday",
         ],
-        opens: "00:00",
-        closes: "23:59",
+        opens: "07:00",
+        closes: "22:00",
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://medonrent.in/#website",
-      url: "https://medonrent.in",
+      "@id": "https://medonrent.com/#website",
+      url: "https://medonrent.com",
       name: "MedOnRent",
       publisher: {
-        "@id": "https://medonrent.in/#organization",
+        "@id": "https://medonrent.com/#organization",
       },
       potentialAction: {
         "@type": "SearchAction",
-        target: "https://medonrent.in/?q={search_term_string}",
+        target: "https://medonrent.com/?q={search_term_string}",
         "query-input": "required name=search_term_string",
       },
     },

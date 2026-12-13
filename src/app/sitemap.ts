@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://medonrent.in';
+  const baseUrl = 'https://medonrent.com';
   const currentDate = new Date().toISOString();
 
   return [
@@ -12,10 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/admin`,
+      url: `${baseUrl}/owner`,
       lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.3,
+      changeFrequency: 'weekly',
+      priority: 0.6,
     },
   ];
 }

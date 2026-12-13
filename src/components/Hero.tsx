@@ -1,120 +1,121 @@
 'use client';
 
 import React from 'react';
-import { 
-  Search, 
-  ArrowRight, 
-  FileText,
-  ShieldCheck,
-  Sparkles,
-  Phone
-} from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, ShieldCheck, Truck, Lock } from 'lucide-react';
 
 interface HeroProps {
-  onOpenListingWizard: () => void;
   onOpenEscrowSimulator: () => void;
-  onOpenPrescription: () => void;
   selectedCity: string;
+  liveCount?: number;
 }
 
 export default function Hero({
-  onOpenListingWizard,
   onOpenEscrowSimulator,
-  onOpenPrescription,
   selectedCity,
+  liveCount = 6,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-900 via-[#0B192C] to-[#0B192C] text-white pt-8 sm:pt-14 pb-12 sm:pb-18 px-4 sm:px-6 lg:px-8 border-b border-slate-800 w-full">
-      {/* Background Glows */}
-      <div className="absolute top-0 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-[#007791]/20 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="absolute bottom-0 left-10 w-64 sm:w-80 h-64 sm:h-80 bg-[#10B981]/15 rounded-full blur-3xl pointer-events-none -z-0" />
+    <section className="bg-gradient-to-br from-[#07111F] via-[#0B192C] to-[#0E243C] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-slate-800 w-full">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Clean Headline & Action */}
+        <div className="lg:col-span-7 space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>{selectedCity} • Delivery or Self-Pickup</span>
+          </div>
 
-      <div className="max-w-5xl mx-auto relative z-10">
-
-        {/* Trust Badge */}
-        <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-xs text-slate-300 backdrop-blur-md mb-5 sm:mb-7">
-          <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 animate-pulse" />
-          <span>Sanitized &amp; Verified Equipment • Same-Day Delivery • {selectedCity}</span>
-        </div>
-
-        {/* Headline */}
-        <div className="max-w-3xl mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white mb-3 sm:mb-4">
-            Medical Equipment on Rent —{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400">
-              Delivered to Your Door
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.12]">
+            Medical equipment on rent,{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-emerald-400">
+              delivered home.
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-            Rent oxygen concentrators, ICU beds, wheelchairs &amp; more in {selectedCity}. 
-            Transparent pricing, hospital-grade sanitization, and 100% refundable deposit — guaranteed.
+
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+            Hospital beds, oxygen concentrators, and wheelchairs from verified local owners — sanitized, inspected, and backed by 100% refundable deposits.
           </p>
-        </div>
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-8">
-          <a
-            href="#catalog-section"
-            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#007791] to-[#10B981] hover:from-[#005F73] hover:to-[#059669] text-white font-bold text-sm shadow-lg flex items-center justify-center space-x-2 transition-all active:scale-95"
-          >
-            <Search className="w-4 h-4" />
-            <span>Browse Equipment</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </a>
-
-          <button
-            onClick={onOpenPrescription}
-            className="px-5 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-cyan-300 font-semibold text-sm border border-slate-700 backdrop-blur-md flex items-center justify-center space-x-2 transition-all"
-          >
-            <FileText className="w-4 h-4 text-cyan-400" />
-            <span>Upload Prescription</span>
-          </button>
-
-          <button
-            onClick={onOpenListingWizard}
-            className="hidden sm:flex px-5 py-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 font-medium text-sm border border-slate-700/60 backdrop-blur-md items-center justify-center space-x-2 transition-all"
-          >
-            <Sparkles className="w-4 h-4 text-emerald-400" />
-            <span>List Your Equipment</span>
-          </button>
-        </div>
-
-        {/* Trust Strip */}
-        <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center space-x-2 text-slate-300 text-sm">
-            <ShieldCheck className="w-4 h-4 text-[#007791] shrink-0" />
-            <span>Zero hidden fees: Rent + 100% Refundable Deposit + Fixed ₹150 Courier Delivery.</span>
-          </div>
-          <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-            <button
-              onClick={onOpenEscrowSimulator}
-              className="text-cyan-300 hover:text-white font-semibold text-sm flex items-center gap-1"
-            >
-              <span>How deposit is safe</span>
-              <span>→</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
-              href="tel:+918175087004"
-              className="flex items-center gap-1.5 text-emerald-300 hover:text-white font-semibold text-sm"
+              href="#catalog-section"
+              className="px-6 py-3.5 rounded-xl bg-[#007791] hover:bg-[#005F73] text-white font-bold text-sm shadow-lg inline-flex items-center gap-2 transition-colors"
             >
-              <Phone className="w-3.5 h-3.5" />
-              <span>Call Now</span>
+              <span>Browse {liveCount} Units</span>
+              <ArrowRight className="w-4 h-4" />
             </a>
+
+            <button
+              type="button"
+              onClick={onOpenEscrowSimulator}
+              className="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-colors"
+            >
+              How Deposits Work
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-300">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Inspected &amp; Sanitized</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Lock className="w-4 h-4 text-cyan-400" />
+              <span>100% Refundable Deposit</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Truck className="w-4 h-4 text-amber-400" />
+              <span>90-Min Express Dispatch</span>
+            </span>
           </div>
         </div>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-3 gap-3 mt-6">
-          {[
-            { value: '500+', label: 'Equipment Listed' },
-            { value: '100%', label: 'Refundable Deposit' },
-            { value: '90 Min', label: 'Fastest Delivery' },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center p-3 rounded-xl bg-slate-800/40 border border-slate-700/50">
-              <div className="text-lg sm:text-2xl font-black text-white">{stat.value}</div>
-              <div className="text-[10px] sm:text-xs text-slate-400 font-medium mt-0.5">{stat.label}</div>
+        {/* Right: Clean Featured Equipment Showcase */}
+        <div className="lg:col-span-5">
+          <div className="bg-slate-900/70 border border-slate-700/80 rounded-3xl p-4 sm:p-5 shadow-2xl">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                {
+                  title: 'Oxygen Concentrators',
+                  price: 'From ₹575/day',
+                  img: '/equipment/oxygen-concentrator.jpg',
+                },
+                {
+                  title: 'Motorized ICU Beds',
+                  price: 'From ₹518/day',
+                  img: '/equipment/icu-bed.jpg',
+                },
+                {
+                  title: 'CPAP & BiPAP',
+                  price: 'From ₹449/day',
+                  img: '/equipment/cpap-machine.jpg',
+                },
+                {
+                  title: 'Electric Wheelchairs',
+                  price: 'From ₹483/day',
+                  img: '/equipment/electric-wheelchair.jpg',
+                },
+              ].map((card) => (
+                <a
+                  key={card.title}
+                  href="#catalog-section"
+                  className="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-2.5 transition-colors block"
+                >
+                  <div className="relative h-24 w-full rounded-xl overflow-hidden bg-slate-900 mb-2">
+                    <Image
+                      src={card.img}
+                      alt={card.title}
+                      fill
+                      sizes="(max-width: 1024px) 45vw, 220px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="text-xs font-bold text-white truncate">{card.title}</div>
+                  <div className="text-[11px] text-emerald-400 font-semibold">{card.price}</div>
+                </a>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>

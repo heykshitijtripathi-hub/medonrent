@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { ensureDatabaseSeeded } from '@/lib/seed';
 
 export async function POST(request: Request) {
   try {
+    await ensureDatabaseSeeded();
     const body = await request.json();
-    const { aadhaarNumber } = body;
+    const { aadhaarNumber, userId } = body;
 
-    // Simulate verification
     if (!aadhaarNumber) {
       return NextResponse.json(
         { success: false, error: 'Aadhaar or DigiLocker ID required' },
@@ -13,8 +15,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanNum = aadhaarNumber.replace(/\D/g, '');
+    const cleanNum = String(aadhaarNumber).replace(/\D/g, '');
     const masked = `XXXX-XXXX-${cleanNum.slice(-4) || '9241'}`;
+
+    if (userId) {
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          isKycVerified: true,
+          kycMethod: 'AADHAAR_OTP',
+          kycVerifiedAt: new Date(),
+          aadhaarMasked: masked,
+        },
+      });
+    }
 
     return NextResponse.json({
       success: true,
@@ -30,9 +44,6 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

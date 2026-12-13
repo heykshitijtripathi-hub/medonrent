@@ -1,247 +1,283 @@
-// MedOnRent Database Schema
-// Database engine: PostgreSQL
+// MedOnRent End-to-End Database Schema (Prisma + SQLite)
+// Aligned with NCR Medical Equipment Rental Marketplace Blueprint
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  RENTER
-  LENDER
-  ADMIN
-  HOSPITAL_COORDINATOR
-}
-
-enum EquipmentCategory {
-  RESPIRATORY
-  HOME_ICU
-  MOBILITY
-  MONITORING
-  INFUSION_DIALYSIS
-}
-
-enum BookingStatus {
-  AWAITING_PAYMENT
-  ESCROW_LOCKED
-  READY_FOR_PICKUP
-  DISPATCHED_PORTER
-  ACTIVE_IN_USE
-  EXTENSION_REQUESTED
-  RETURN_DISPATCHED
-  RETURNED_INSPECTION
-  COMPLETED_SETTLED
-  DISPUTE_OPEN
-}
-
-enum EscrowStatus {
-  NOT_INITIATED
-  HELD_IN_ESCROW
-  PARTIALLY_RELEASED
-  REFUNDED_TO_RENTER
-  RELEASED_TO_LENDER
-  PENALTY_DEDUCTED
-}
-
-enum DisputeReason {
-  ITEM_NOT_FUNCTIONAL
-  COSMETIC_DAMAGE
-  MISSING_ACCESSORIES
-  LATE_RETURN
-  WRONG_ITEM_DELIVERED
-}
-
 model User {
-  id                String          @id @default(cuid())
-  phoneNumber       String          @unique
+  id                String         @id @default(cuid())
+  phoneNumber       String         @unique
   fullName          String
-  email             String?         @unique
-  role              UserRole        @default(RENTER)
-  
+  email             String?        @unique
+  role              String         @default("RENTER") // "RENTER" | "LENDER" | "ADMIN"
+  avatarUrl         String?
+  roleDesc          String?        @default("Verified Member")
+
   // KYC & Trust
-  isKycVerified     Boolean         @default(false)
-  kycMethod         String?         // "AADHAAR_OTP" | "DIGILOCKER"
+  isKycVerified     Boolean        @default(false)
+  kycMethod         String?
   kycVerifiedAt     DateTime?
-  aadhaarMasked     String?         // e.g. "XXXX-XXXX-4921"
-  city              String          @default("Delhi NCR")
+  aadhaarMasked     String?
+  city              String         @default("Gurugram")
   pincode           String?
   addressLine       String?
-  
-  // Bank Account for Lenders
+  isBlocked         Boolean        @default(false)
+
+  // Bank Account for Owners
   bankAccountNumber String?
   bankIfsc          String?
   bankBeneficiary   String?
+  bankName          String?
 
-  // Ratings
-  averageRating     Float           @default(5.0)
-  totalReviews      Int             @default(0)
+  // Ratings & Stats
+  averageRating     Float          @default(5.0)
+  totalReviews      Int            @default(0)
+  completedRentals  Int            @default(0)
+  responseTime      String         @default("< 15 mins")
 
   // Relations
   listings          Listing[]
-  renterBookings    Booking[]       @relation("RenterBookings")
-  reviewsGiven      Review[]        @relation("ReviewsWritten")
-  reviewsReceived   Review[]        @relation("ReviewsReceived")
+  renterBookings    Booking[]      @relation("RenterBookings")
+  savedAddresses    SavedAddress[]
+  reviewsGiven      Review[]       @relation("ReviewsWritten")
+  reviewsReceived   Review[]       @relation("ReviewsReceived")
 
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model ServiceArea {
+  id        String   @id @default(cuid())
+  pincode   String   @unique
+  areaName  String
+  city      String   @default("Gurugram")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model SavedAddress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String
+  recipient   String
+  phone       String
+  addressLine String
+  locality    String
+  city        String   @default("Delhi NCR")
+  pincode     String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
 }
 
 model Listing {
-  id                  String            @id @default(cuid())
-  ownerId             String
-  owner               User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  
-  title               String            // e.g., "Philips EverFlo 5L Oxygen Concentrator"
-  brand               String            // e.g., "Philips Respironics"
-  modelNumber         String?
-  category            EquipmentCategory
-  description         String
-  
+  id                      String            @id @default(cuid())
+  ownerId                 String
+  owner                   User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  unitSerialCode          String?           // Individual unit ID / serial reference
+  title                   String
+  brand                   String
+  modelNumber             String?
+  category                String            // "RESPIRATORY" | "HOME_ICU" | "MOBILITY" | "MONITORING"
+  categoryLabel           String
+  description             String
+  condition               String            @default("Like New")
+  maintenanceStatus       String            @default("OPERATIONAL") // "OPERATIONAL" | "QUARANTINED" | "MAINTENANCE"
+
   // Pricing & Economics
-  originalRetailPrice Float             // Original purchase price (₹55,000)
-  monthlyRent         Float             // Suggested/set rent (₹6,000)
-  dailyRate           Float?            // For pro-rata extensions
-  securityDeposit     Float             // Depreciated escrow guarantee (₹10,000)
-  minimumTenureDays   Int               @default(15)
-  
-  // Verification & Hygiene
-  conditionVideoUrl   String            // 5-sec proof of working condition
-  photos              String[]          // High-res photo array
-  isSanitized         Boolean           @default(true)
-  sanitizationBadge   String?           // "HOSPITAL_GRADE_DISINFECTED"
-  lastSanitizedAt     DateTime          @default(now())
-  
-  // Specs JSON for category-specific medical metrics
-  // e.g., {"oxygenPurity": "93% +/- 3%", "flowRate": "5 L/min", "weightKg": 14}
-  technicalSpecs      Json?
+  ownerPricePerDay        Float
+  commissionPercent       Float             @default(15)
+  dailyRent               Float
+  monthlyRent             Float
+  securityDeposit         Float
+  originalPrice           Float
+  minimumTenureDays       Int               @default(5)
 
-  // Location
-  pickupAddress       String
-  city                String            // "Delhi NCR", "Mumbai", "Bengaluru", etc.
-  pincode             String
-  latitude            Float?
-  longitude           Float?
+  // Media & Hygiene
+  image                   String
+  conditionVideoUrl       String?
+  videoDurationSec        Int               @default(5)
+  hasWorkingProofVideo    Boolean           @default(true)
+  isSanitized             Boolean           @default(true)
+  sanitizationDate        String            @default("Today (Hospital Grade)")
+  sanitizationBadge       String?           @default("HOSPITAL_GRADE_DISINFECTED")
+  lastSanitizedAt         DateTime          @default(now())
 
-  // Status
-  isAvailable         Boolean           @default(true)
-  isFeatured          Boolean           @default(false)
-  
+  // JSON Serialized Metadata
+  specsJson               String            @default("{}")
+  featuresJson            String            @default("[]")
+
+  // Location & Serviceable PINs
+  pickupAddress           String            @default("")
+  city                    String            @default("Delhi NCR")
+  locality                String
+  pincode                 String            @default("122002")
+  servicePincodes         String            @default("122001,122002,122003,122009,122018")
+  distanceKm              Float             @default(2.5)
+  lat                     Float?
+  lng                     Float?
+
+  // Status & Verification
+  instantDispatch         Boolean           @default(true)
+  isAvailable             Boolean           @default(true)
+  isFeatured              Boolean           @default(false)
+  status                  String            @default("Live")
+  purchaseInvoiceVerified Boolean           @default(false)
+  purchaseInvoiceUrl      String?
+  requiresPrescription    Boolean           @default(false)
+  rejectionReason         String?
+  reviewNotes             String?
+
   // Relations
-  bookings            Booking[]
-  sanitizationLogs    SanitizationLog[]
+  bookings                Booking[]
+  sanitizationLogs        SanitizationLog[]
 
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
 
-  @@index([category, city, isAvailable])
+  @@index([category, city, status])
 }
 
 model Booking {
-  id                   String            @id @default(cuid())
-  bookingNumber        String            @unique // e.g. "MOR-2026-8921"
-  listingId            String
-  listing              Listing           @relation(fields: [listingId], references: [id])
-  renterId             String
-  renter               User              @relation("RenterBookings", fields: [renterId], references: [id])
-  
+  id                    String              @id @default(cuid())
+  bookingNumber         String              @unique
+  listingId             String
+  listing               Listing             @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  renterId              String
+  renter                User                @relation("RenterBookings", fields: [renterId], references: [id])
+
+  // Patient & Delivery
+  patientName           String
+  patientPhone          String
+  deliveryAddress       String
+  pincode               String
+  city                  String              @default("Delhi NCR")
+  fulfilmentMode        String              @default("DELIVERY") // "DELIVERY" | "SELF_PICKUP"
+
   // Dates
-  startDate            DateTime
-  endDate              DateTime
-  durationDays         Int               @default(30)
-  
-  // Financial Ledger Breakdown
-  baseRent             Float             // ₹6,000
-  securityDeposit      Float             // ₹10,000
-  consumablesAddon     Float             @default(0) // ₹199 (masks, nasal cannulas)
-  porterDeliveryFee    Float             @default(0) // ₹350
-  platformCommission   Float             // 18% of rent = ₹1,080
-  lenderPayoutRent     Float             // 82% of rent = ₹4,920
-  totalAmountCharged   Float             // baseRent + securityDeposit + consumablesAddon + porterDeliveryFee
+  startDate             DateTime
+  endDate               DateTime
+  durationDays          Int                 @default(5)
 
-  // Status & Escrow
-  status               BookingStatus     @default(AWAITING_PAYMENT)
-  escrowStatus         EscrowStatus      @default(NOT_INITIATED)
-  
-  // Payment Gateway Reference
-  paymentGatewayTxId   String?           // Razorpay Route / Cashfree Order ID
-  escrowHoldId         String?
+  // Financial Ledger Breakdown (Commission strictly on rental charges)
+  ownerDailyRate        Float
+  commissionDaily       Float
+  commissionPercent     Float               @default(15)
+  buyerDailyRate        Float
+  baseRent              Float
+  securityDeposit       Float
+  consumablesAddon      Float               @default(0)
+  porterDeliveryFee     Float               @default(150)
+  platformCommission    Float
+  lenderPayoutRent      Float
+  totalAmountCharged    Float
+  damageDeduction       Float               @default(0)
+  depositRefunded       Float               @default(0)
 
-  // Handover Verification
-  pickupOtp            String?           // Shared with Porter on pickup
-  returnOtp            String?           // Shared with Porter on return
-  prePickupVideoUrl    String?           // 5-sec video right before handover
-  postReturnVideoUrl   String?           // 5-sec video by owner upon receiving back
+  // Status, Owner Acceptance & Escrow
+  ownerAcceptanceStatus String              @default("ACCEPTED") // "PENDING_OWNER" | "ACCEPTED" | "REJECTED"
+  orderStatus           String              @default("Confirmed")
+  escrowStatus          String              @default("HELD_IN_ESCROW")
+  ownerPayoutStatus     String              @default("PENDING_RETURN")
+  ownerPayoutUtr        String?
+  paymentMethod         String              @default("UPI")
+  transactionId         String?
 
-  // Logistics Tracking
-  porterDeliveryId     String?
-  porterReturnId       String?
-  deliveryTrackingUrl  String?
+  // Logistics & Handover
+  porterStatus          String              @default("SCHEDULED")
+  driverName            String              @default("Mukesh Kumar")
+  driverPhone           String              @default("+91 98711 50291")
+  vehicleNumber         String              @default("HR 26 DQ 8192 (Courier Mini)")
+  courierPartner        String              @default("Porter Express")
+  pickupOtp             String
+  returnOtp             String
+  prescriptionUploaded  Boolean             @default(false)
+  prescriptionFileName  String?
 
   // Relations
-  escrowTransactions  EscrowTransaction[]
-  disputes            Dispute[]
-  reviews             Review[]
+  escrowTransactions    EscrowTransaction[]
+  reviews               Review[]
 
-  createdAt            DateTime          @default(now())
-  updatedAt            DateTime          @updatedAt
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@index([listingId, startDate, endDate])
+  @@index([orderStatus])
 }
 
 model EscrowTransaction {
-  id              String        @id @default(cuid())
+  id              String    @id @default(cuid())
   bookingId       String
-  booking         Booking       @relation(fields: [bookingId], references: [id])
+  booking         Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   amount          Float
-  transactionType String        // "SECURITY_DEPOSIT_HOLD", "DEPOSIT_REFUND", "RENT_SPLIT_PAYOUT", "PLATFORM_FEE_COLLECTION"
-  beneficiaryType String        // "RENTER", "LENDER", "PLATFORM"
-  status          String        // "HELD", "SETTLED", "REVERSED"
+  transactionType String
+  beneficiaryType String
+  status          String
   gatewayRef      String?
   settledAt       DateTime?
   notes           String?
-
-  createdAt       DateTime      @default(now())
-}
-
-model Dispute {
-  id             String         @id @default(cuid())
-  bookingId      String
-  booking        Booking        @relation(fields: [bookingId], references: [id])
-  raisedById     String
-  reason         DisputeReason
-  description    String
-  evidencePhotos String[]
-  evidenceVideos String[]
-  claimAmount    Float?
-  resolvedStatus String         @default("UNDER_OPS_REVIEW") // "RESOLVED_REFUND", "RESOLVED_LENDER_PAID", "DISMISSED"
-  opsDecisionNotes String?
-  resolvedAt     DateTime?
-
-  createdAt      DateTime       @default(now())
+  createdAt       DateTime  @default(now())
 }
 
 model SanitizationLog {
-  id               String       @id @default(cuid())
-  listingId        String
-  listing          Listing      @relation(fields: [listingId], references: [id])
-  sanitizerAgent   String       // e.g., "SterileClean Labs" or "Owner Certified Protocol"
-  chemicalUsed     String       // e.g., "Hospital-grade Isopropyl 70% + Benzalkonium Chloride"
-  checklistJson    Json         // Checklist items verified
-  certifiedDate    DateTime     @default(now())
+  id             String   @id @default(cuid())
+  listingId      String
+  listing        Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  sanitizerAgent String
+  chemicalUsed   String
+  checklistJson  String
+  certifiedDate  DateTime @default(now())
 }
 
 model Review {
-  id               String       @id @default(cuid())
-  bookingId        String
-  booking          Booking      @relation(fields: [bookingId], references: [id])
-  authorId         String
-  author           User         @relation("ReviewsWritten", fields: [authorId], references: [id])
-  targetUserId     String
-  targetUser       User         @relation("ReviewsReceived", fields: [targetUserId], references: [id])
-  rating           Int          // 1 to 5 stars
-  comment          String?
+  id           String   @id @default(cuid())
+  bookingId    String
+  booking      Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User     @relation("ReviewsWritten", fields: [authorId], references: [id])
+  targetUserId String
+  targetUser   User     @relation("ReviewsReceived", fields: [targetUserId], references: [id])
+  rating       Int
+  comment      String?
+  createdAt    DateTime @default(now())
+}
 
-  createdAt        DateTime     @default(now())
+model Inquiry {
+  id                   String   @id @default(cuid())
+  type                 String   @default("CALLBACK")
+  name                 String
+  phone                String
+  city                 String?
+  equipment            String?
+  message              String?
+  prescriptionFileName String?
+  status               String   @default("NEW")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model PlatformConfig {
+  id                    String   @id @default("singleton")
+  globalCommissionPct   Float    @default(15)
+  categoryOverridesJson String   @default("{\"RESPIRATORY\":15,\"HOME_ICU\":12,\"MOBILITY\":15,\"MONITORING\":10}")
+  standardDeliveryFee   Float    @default(150)
+  updatedAt             DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  createdAt  DateTime @default(now())
 }
